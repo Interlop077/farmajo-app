@@ -789,7 +789,7 @@ li{
   display:grid;
   /* 6 внутренних колонок сохраняют прежнюю ширину карточек (каждая занимает 2) и позволяют центрировать неполный нижний ряд */
   grid-template-columns:repeat(6,minmax(0,1fr));
-  grid-template-rows:repeat(3,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(0,1fr));
   gap:14px 16px;
   margin:0;
   height:760px;
@@ -1366,12 +1366,12 @@ function render(scr,cats,items,vids,screen3Logo,screen3LogoEnabled,categoryTitle
     cats.forEach(c=>{
       const list=items.filter(i=>i.category_id===c.id);
 
-      for(let j=0;j<list.length;j+=9){
+      for(let j=0;j<list.length;j+=6){
         pages.push({
           category:c,
-          items:list.slice(j,j+9),
-          part:j/9+1,
-          total:Math.ceil(list.length/9)
+          items:list.slice(j,j+6),
+          part:j/6+1,
+          total:Math.ceil(list.length/6)
         });
       }
     });
