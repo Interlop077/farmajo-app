@@ -1610,25 +1610,57 @@ setInterval(refresh,60000);
 
 refresh();
 
-/* МАСШТАБИРОВАНИЕ ЭКРАНА */
+/* АВТОМАТИЧЕСКАЯ ПОДГОНКА ЭКРАНА ПОД РАЗМЕР TV */
 
-function f(){
+const stage=document.getElementById('stage');
+let fitFrame=0;
 
-  const fitScale=Math.min(innerWidth/1920,innerHeight/1080);
+function fitScreen(){
+  if(!stage)return;
+
+  // Берём фактическую CSS-область браузера. При изменении browser zoom
+  // браузер меняет её размер, после чего сцена пересчитывается.
+  const root=document.documentElement;
+  const width=root.clientWidth||window.innerWidth||1920;
+  const height=root.clientHeight||window.innerHeight||1080;
+  const fitScale=Math.min(width/1920,height/1080);
+
   const cfg=(window.__displayScaleConfig||{})[ID]||{};
   const manual=cfg.mode==='manual';
   const percent=Math.max(25,Math.min(150,Number(cfg.percent)||100));
-  const s=fitScale*(manual?percent/100:1);
-  const e=document.getElementById('stage');
+  const scale=fitScale*(manual?percent/100:1);
 
-  e.style.transform='scale('+s+')';
-  e.style.marginLeft=(-960*s)+'px';
-  e.style.marginTop=(-540*s)+'px';
+  stage.style.transform='scale('+scale+')';
+  stage.style.marginLeft=(-960*scale)+'px';
+  stage.style.marginTop=(-540*scale)+'px';
 }
 
-addEventListener('resize',f);
+function scheduleFitScreen(){
+  if(fitFrame)cancelAnimationFrame(fitFrame);
+  fitFrame=requestAnimationFrame(()=>{
+    fitFrame=0;
+    fitScreen();
+    // Повторный расчёт после того, как браузер применил новый viewport.
+    requestAnimationFrame(fitScreen);
+  });
+}
 
-f();
+addEventListener('resize',scheduleFitScreen,{passive:true});
+addEventListener('orientationchange',scheduleFitScreen,{passive:true});
+addEventListener('pageshow',scheduleFitScreen);
+if(window.visualViewport){
+  visualViewport.addEventListener('resize',scheduleFitScreen,{passive:true});
+}
+if('ResizeObserver' in window){
+  new ResizeObserver(scheduleFitScreen).observe(document.documentElement);
+}
+if(document.fonts&&document.fonts.ready){
+  document.fonts.ready.then(scheduleFitScreen);
+}
+
+scheduleFitScreen();
+setTimeout(scheduleFitScreen,250);
+setTimeout(scheduleFitScreen,1000);
 </script>
 
 </body>
